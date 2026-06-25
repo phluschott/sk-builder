@@ -1,0 +1,19 @@
+{
+  "name": "sk-builder",
+  "version": "1.0.0",
+  "description": "Landing page builder for Skelderheim static sites",
+  "main": "main.js",
+  "scripts": {
+    "start": "electron .",
+    "dev": "electron . --dev"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "devDependencies": {
+    "electron": "^31.0.0"
+  },
+  "dependencies": {
+    "easymde": "^2.18.0"
+  }
+}

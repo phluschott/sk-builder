@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Skelderheim Builder</title>
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/easymde@2.18.0/dist/easymde.min.css">
+</head>
+<body>
+  <div class="app">
+    <!-- Modal for creating new page -->
+    <div id="newPageModal" class="modal" style="display:none;">
+      <div class="modal__content">
+        <h2>Create New Page</h2>
+        <div class="form-group">
+          <label for="pageName">Page Name (for folder)</label>
+          <input type="text" id="pageName" placeholder="e.g., about, blog, contact" autofocus>
+        </div>
+        <div class="modal__buttons">
+          <button type="button" id="createPageBtn" class="btn btn--success">Create</button>
+          <button type="button" id="cancelPageBtn" class="btn btn--secondary">Cancel</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Sidebar: Navigation and Section List -->
+    <aside class="sidebar">
+      <div class="sidebar__header">
+        <h1>SK Builder</h1>
+        <div style="display: flex; gap: 8px; flex-direction: column;">
+          <button id="newPageBtn" class="btn btn--primary">+ New Page</button>
+          <button id="openFolderBtn" class="btn btn--secondary">Open Site</button>
+        </div>
+      </div>
+
+      <div class="sidebar__content">
+        <div id="siteInfo" class="site-info" style="display:none;">
+          <p class="site-info__path" id="sitePath"></p>
+        </div>
+
+        <nav class="section-nav">
+          <button id="addSectionBtn" class="btn btn--secondary" style="display:none;">+ Add Section</button>
+          <ul id="sectionList" class="section-list"></ul>
+        </nav>
+      </div>
+    </aside>
+
+    <!-- Main Editor -->
+    <main class="editor">
+      <div id="editorEmpty" class="editor__empty">
+        <p>Open a site folder to begin</p>
+      </div>
+
+      <form id="editorForm" class="editor__form" style="display:none;">
+        <div class="editor__header">
+          <input
+            type="text"
+            id="sectionName"
+            class="editor__section-name"
+            placeholder="section1"
+            disabled
+          >
+          <div class="editor__actions">
+            <button type="button" id="editContentBtn" class="btn btn--secondary">Edit Content →</button>
+            <button type="button" id="saveBtn" class="btn btn--success">Save</button>
+            <button type="button" id="deleteBtn" class="btn btn--danger" style="display:none;">Delete</button>
+          </div>
+        </div>
+
+        <!-- YAML Front Matter Section -->
+        <fieldset class="form-section">
+          <legend>Styling & Layout</legend>
+
+          <div class="form-group">
+            <label for="sectionType">Section Type</label>
+            <select id="sectionType" name="sectionType">
+              <option value="standard">Standard</option>
+              <option value="video">Video</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label for="title">Title</label>
+            <input type="text" id="title" name="title" placeholder="Section heading">
+          </div>
+
+          <div class="form-group">
+            <label for="eyebrow">Eyebrow (small label above title)</label>
+            <input type="text" id="eyebrow" name="eyebrow" placeholder="Optional">
+          </div>
+
+          <!-- Video Fields (for video sections) -->
+          <div id="videoFields" style="display:none;">
+            <div class="form-group">
+              <label for="videoType">Video Type</label>
+              <select id="videoType" name="videoType">
+                <option value="youtube">YouTube</option>
+                <option value="local">Local Video</option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label for="videoUrl">YouTube URL or Local Video File</label>
+              <input type="text" id="videoUrl" name="videoUrl" placeholder="https://youtube.com/watch?v=... or video.mp4">
+            </div>
+
+            <div class="form-group">
+              <label for="videoCta">CTA Button Text</label>
+              <input type="text" id="videoCta" name="videoCta" placeholder="Watch Now">
+            </div>
+
+            <div class="form-group">
+              <label for="videoCtaUrl">CTA Button Link</label>
+              <input type="text" id="videoCtaUrl" name="videoCtaUrl" placeholder="https://example.com">
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="bgImage">Background Image</label>
+            <div class="input-group">
+              <select id="bgImage" name="bgImage">
+                <option value="">None</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="bgPosition">Background Position</label>
+            <select id="bgPosition" name="bgPosition">
+              <option value="center">Center (default)</option>
+              <option value="top">Top</option>
+              <option value="bottom">Bottom</option>
+              <option value="left">Left</option>
+              <option value="right">Right</option>
+              <option value="top left">Top Left</option>
+              <option value="top right">Top Right</option>
+              <option value="top center">Top Center</option>
+              <option value="bottom left">Bottom Left</option>
+              <option value="bottom right">Bottom Right</option>
+              <option value="bottom center">Bottom Center</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label for="bgOverlay">Background Overlay (0.0 - 1.0)</label>
+            <input
+              type="range"
+              id="bgOverlay"
+              name="bgOverlay"
+              min="0"
+              max="1"
+              step="0.05"
+              value="0.45"
+            >
+            <span id="bgOverlayValue">0.45</span>
+          </div>
+
+          <div class="form-group">
+            <label for="sectionImage">Section Image (beside/above text)</label>
+            <select id="sectionImage" name="sectionImage">
+              <option value="">None</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label for="imageAlign">Image Position</label>
+            <select id="imageAlign" name="imageAlign">
+              <option value="right">Right (default)</option>
+              <option value="left">Left</option>
+              <option value="top">Top</option>
+              <option value="bottom">Bottom</option>
+              <option value="center">Center</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label for="imageAlt">Image Alt Text (accessibility)</label>
+            <input type="text" id="imageAlt" name="imageAlt" placeholder="Describe the image">
+          </div>
+
+          <div class="form-group">
+            <label for="imageOverlay">Image Overlay (0.0 - 1.0)</label>
+            <input
+              type="range"
+              id="imageOverlay"
+              name="imageOverlay"
+              min="0"
+              max="1"
+              step="0.05"
+              value="0"
+            >
+            <span id="imageOverlayValue">0</span>
+          </div>
+
+          <div class="form-group">
+            <label for="contentAlign">Text Alignment</label>
+            <select id="contentAlign" name="contentAlign">
+              <option value="left">Left (default)</option>
+              <option value="center">Center</option>
+              <option value="right">Right</option>
+            </select>
+          </div>
+        </fieldset>
+
+      </form>
+
+      <!-- Markdown Editor (full width) -->
+      <div id="markdownEditor" class="markdown-editor" style="display:none;">
+        <div class="markdown-editor__header">
+          <h2>Content</h2>
+          <button type="button" id="mdBackBtn" class="btn btn--secondary">← Back to Config</button>
+        </div>
+        <textarea
+          id="body"
+          name="body"
+          class="markdown-editor__textarea"
+          placeholder="Your markdown content here. Supports **bold**, *italic*, [links](url), headings, lists, etc."
+        ></textarea>
+      </div>
+    </main>
+
+    <!-- Preview Panel -->
+    <aside class="preview">
+      <div class="preview__header">
+        <h2>Preview</h2>
+      </div>
+      <div id="previewContent" class="preview__content">
+        <p>Open a site to preview</p>
+      </div>
+    </aside>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/easymde@2.18.0/dist/easymde.min.js"></script>
+  <script src="renderer.js"></script>
+</body>
+</html>
